@@ -54,11 +54,10 @@ if (process.env.SENTRY_UPLOAD_SOURCEMAPS === 'true') {
   );
   await run(process.execPath, ['scripts/build-observability-vercel.mjs', 'production']);
   await assertMain(sha);
-  await run(
-    process.execPath,
-    ['scripts/deploy-observability-vercel.mjs', 'production'],
-    deploymentEnv,
-  );
+  await run(process.execPath, ['scripts/deploy-observability-vercel.mjs', 'production'], {
+    ...deploymentEnv,
+    SLOGAN_STAGE_PRODUCTION: 'true',
+  });
 } else {
   await run(
     'pnpm',
@@ -68,6 +67,7 @@ if (process.env.SENTRY_UPLOAD_SOURCEMAPS === 'true') {
       'vercel@63.1.2',
       'deploy',
       '--prod',
+      '--skip-domain',
       '--yes',
       '--meta',
       `githubCommitSha=${sha}`,

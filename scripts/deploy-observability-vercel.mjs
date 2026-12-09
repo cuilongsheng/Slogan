@@ -69,6 +69,9 @@ async function main() {
       '--prebuilt',
       '--archive=tgz',
       ...(target === 'production' ? ['--prod'] : ['--target', 'preview']),
+      ...(target === 'production' && process.env.SLOGAN_STAGE_PRODUCTION === 'true'
+        ? ['--skip-domain']
+        : []),
       '--meta',
       `githubCommitSha=${revision}`,
       '--env',

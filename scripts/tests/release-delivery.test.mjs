@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { deploymentState, PAGE_CHECKS } from '../release/deployment-gate.mjs';
 const status = { statuses: [] };
@@ -53,4 +54,15 @@ test('a completed older build cannot update latest when main moved', async () =>
   } finally {
     globalThis.fetch = original;
   }
+});
+
+test('guarded production release stages, activates, validates, then promotes', async () => {
+  const workflow = await readFile('.github/workflows/phase-one-delivery.yml', 'utf8');
+  const deploy = await readFile('scripts/release/deploy-api.mjs', 'utf8');
+  assert.match(deploy, /--skip-domain/);
+  const stage = workflow.indexOf('Deploy API after migration');
+  const activate = workflow.indexOf('Activate the staged worker owner');
+  const verify = workflow.indexOf('Verify the activated staged API');
+  const promote = workflow.indexOf('Promote only the activated candidate');
+  assert.ok(stage >= 0 && stage < activate && activate < verify && verify < promote);
 });

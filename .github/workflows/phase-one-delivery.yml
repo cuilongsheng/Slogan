@@ -183,6 +183,25 @@ jobs:
           SENTRY_PROJECT: slogan-api
           OBSERVABILITY_ENVIRONMENT: production
         run: node scripts/release/deploy-api.mjs
+      - name: Pull only the existing activation credential
+        run: >-
+          pnpm --allow-build=esbuild dlx vercel@63.1.2 env pull
+          "$RUNNER_TEMP/slogan-vercel-production.env"
+          --environment production --yes --non-interactive
+      - name: Activate the staged worker owner
+        run: >-
+          node scripts/release/activate-staged-worker-owner.mjs
+          "$RUNNER_TEMP/slogan-vercel-production.env"
+          "$RUNNER_TEMP/slogan-worker-owner.json"
+      - name: Verify the activated staged API
+        run: >-
+          node scripts/release/verify-staged-worker-owner.mjs
+          "$RUNNER_TEMP/slogan-worker-owner.json"
+      - name: Promote only the activated candidate
+        run: >-
+          pnpm --allow-build=esbuild dlx vercel@63.1.2 promote
+          "$(node -e 'const fs=require("fs");process.stdout.write(JSON.parse(fs.readFileSync(process.argv[1],"utf8")).url)' "$RUNNER_TEMP/slogan-worker-owner.json")"
+          --yes --non-interactive
       - name: Verify the deployed commit
         run: node scripts/release/api-runtime-gate.mjs
       - name: Verify authenticated streaming through API and Pages
@@ -191,4 +210,8 @@ jobs:
           node scripts/release/live-stream-smoke.mjs
       - name: Remove recovery artifacts
         if: always()
-        run: rm -f "$RUNNER_TEMP/slogan-production.pgenc" "$RUNNER_TEMP/slogan-backup-receipt.json"
+        run: >-
+          rm -f "$RUNNER_TEMP/slogan-production.pgenc"
+          "$RUNNER_TEMP/slogan-backup-receipt.json"
+          "$RUNNER_TEMP/slogan-vercel-production.env"
+          "$RUNNER_TEMP/slogan-worker-owner.json"
