@@ -21,7 +21,7 @@ A durable fence costs one narrow DB read on accepted managed deliveries and prod
 
 ## Migration Plan
 
-Apply additive migrations, deploy a fenced candidate without activating it, verify queue routing/protocol compatibility, activate with expected generation and deployment ID, seed the fallback once, then retire all legacy unfenced consumers. No migration or release is executed here. Restore work from durable PostgreSQL/Redis on activation. Never promote an unfenced rollback binary.
+The guarded production workflow SHALL: make and prove an encrypted isolated backup, apply additive migrations, deploy a fenced Production candidate with domain assignment disabled, resolve its immutable deployment ID, activate the durable owner using a compare-and-swap expected generation from the protected release context, verify the candidate's authenticated stream and managed callback routing, and only then promote that exact candidate. An activation send failure is a release failure: do not promote, retain the reported generation and recover using a compatible fenced candidate at a higher generation. Restore work from durable PostgreSQL/Redis on activation. Never promote an unfenced rollback binary.
 
 ## Rollback
 

@@ -13,6 +13,16 @@ The system SHALL fence managed work and further scheduling by a monotonically in
 - **WHEN** an old generation is delivered after owner activation
 - **THEN** it performs no domain recovery or continuation scheduling
 
+### Requirement: Guarded fenced-owner promotion
+
+The production release SHALL stage a fenced candidate without assigning public domains, activate its database owner fence only after the approved backup and migration, validate the candidate, and promote that same deployment only on success.
+
+#### Scenario: Owner activation cannot publish its initial fallback
+
+- **WHEN** owner compare-and-swap succeeds but the initial fenced fallback cannot be published
+- **THEN** the candidate SHALL NOT be promoted
+- **AND** operators SHALL recover through a compatible fenced deployment at a higher generation
+
 ### Requirement: Idle recovery is bounded
 
 The system SHALL publish committed changes promptly and use only one logical bounded safety fallback for missed wakeups (15 minutes while online or pending, 60 minutes after confirming no presence, rooms or work); no realtime self-chain or subscriber-free reader SHALL run.

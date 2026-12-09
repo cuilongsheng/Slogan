@@ -18,11 +18,11 @@ Preview has exhausted three free-tier resource budgets through recurring idle wo
 
 ## Impact
 
-Nest backend, managed queue callbacks, additive PostgreSQL schema and release activation tooling. No public API or SSE wire change. No cloud deployment or schema application in this task.
+Nest backend, managed queue callbacks, additive PostgreSQL schema and a guarded release workflow that stages, activates and promotes the fenced owner. No public API or SSE wire change.
 
 ## Impacted delivery stages
 
 - Architecture
 - Backend / API
 - Test / Acceptance
-- Deployment (migration and rollback preparation only)
+- Deployment

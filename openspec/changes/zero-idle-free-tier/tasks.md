@@ -18,3 +18,8 @@
 - [x] 4.1 Preserve explicit presence expiry, narrow snapshots, completed metrics source-version cache, monitor and pool limits.
 - [x] 4.2 Run phase build/typecheck/lint and focused unit/integration/e2e.
 - [x] 4.3 Complete final correctness checks and measured/source-derived budgets; record hosted limitations and rollout risks.
+
+## Phase 5: Guarded release activation
+
+- [ ] 5.1 Stage the Production candidate, activate the expected-generation owner from the protected release context, validate it, and promote only the activated candidate.
+- [x] 5.2 Add focused release-workflow coverage and run the affected checks.
